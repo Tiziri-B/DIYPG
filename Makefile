@@ -1,28 +1,33 @@
-
-.RECIPEPREFIX = >
 CC     = gcc
-CFLAGS = -Wall -Wextra -g -Icommon -Irsa -Icodec -Ishell
+CFLAGS = -Wall -Wextra -g -Ifournis -Icommon -Irsa -Icodec -Ishell
 LDLIBS = -lm -lgmp
 
 LIB_SRC  = $(wildcard common/*.c rsa/*.c codec/*.c shell/*.c)
 LIB_OBJ  = $(patsubst %.c,build/%.o,$(LIB_SRC))
-TEST_SRC = $(wildcard tests/test_*.c)
+TEST_SRC = $(wildcard tests/test*.c)
 TEST_BIN = $(patsubst tests/%.c,build/%,$(TEST_SRC))
 
-all: $(TEST_BIN)
+all: $(TEST_BIN) diypg
 
 build/%.o: %.c
-> @mkdir -p $(dir $@)
-> $(CC) $(CFLAGS) -c $< -o $@
+    @mkdir -p $(dir $@)
+    $(CC) $(CFLAGS) -c $< -o $@
 
 $(TEST_BIN): build/%: tests/%.c $(LIB_OBJ)
-> @mkdir -p build
-> $(CC) $(CFLAGS) $< $(LIB_OBJ) -o $@ $(LDLIBS)
+    @mkdir -p build
+    $(CC) $(CFLAGS) $< $(LIB_OBJ) -o $@ $(LDLIBS)
+
+diypg: src/main.c $(LIB_OBJ)
+    $(CC) $(CFLAGS) src/main.c $(LIB_OBJ) -o diypg $(LDLIBS)
+
+
+run: diypg
+    ./diypg
 
 test: all
-> @for t in $(TEST_BIN); do echo "== $$t"; ./$$t || exit 1; done
+    @for t in $(TEST_BIN); do echo "== $$t"; ./$$t || exit 1; done
 
 clean:
-> rm -rf build
+    rm -rf build diypg
 
-.PHONY: all test clean
+.PHONY: all run test clean
