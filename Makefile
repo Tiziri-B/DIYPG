@@ -10,24 +10,24 @@ TEST_BIN = $(patsubst tests/%.c,build/%,$(TEST_SRC))
 all: $(TEST_BIN) diypg
 
 build/%.o: %.c
-    @mkdir -p $(dir $@)
-    $(CC) $(CFLAGS) -c $< -o $@
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -c $< -o $@
 
 $(TEST_BIN): build/%: tests/%.c $(LIB_OBJ)
-    @mkdir -p build
-    $(CC) $(CFLAGS) $< $(LIB_OBJ) -o $@ $(LDLIBS)
+	@mkdir -p build
+	$(CC) $(CFLAGS) $< $(LIB_OBJ) -o $@ $(LDLIBS)
 
 diypg: src/main.c $(LIB_OBJ)
-    $(CC) $(CFLAGS) src/main.c $(LIB_OBJ) -o diypg $(LDLIBS)
+	$(CC) $(CFLAGS) src/main.c $(LIB_OBJ) -o diypg $(LDLIBS)
 
 
 run: diypg
-    ./diypg
+	./diypg
 
 test: all
-    @for t in $(TEST_BIN); do echo "== $$t"; ./$$t || exit 1; done
+	@for t in $(TEST_BIN); do echo "== $$t"; ./$$t || exit 1; done
 
 clean:
-    rm -rf build diypg
+	rm -rf build diypg
 
 .PHONY: all run test clean
