@@ -10,6 +10,7 @@
 #include "io_utils.h"
 #include "sign.h"
 #include "rsa_bytes.h"
+#include "contacts.h"
 static int echecs = 0;
 
 static void check(const char *nom, int condition) {
@@ -65,7 +66,19 @@ int main(void) {
     // --- mauvaise clef ---
     char *mauvaise[] = { "verifysign", "tmp.txt", "tmp.sig", "carl" };
     check("mauvaise clef : signature invalide", cmd_verifysign(&kr, 4, mauvaise) == SIGN_INVALIDE);
-
+    // --- verifysign avec la notation contact/clef ---
+    rsaKey_t pub_alice = { 65537ULL, 1000036000099ULL };    // la clef publique d'alice
+    contact_add(&kr, "zoe", "Martin", "Zoe", "");
+    contact_addkey(&kr, "zoe", "signature", KEY_TYPE_SIGN, &pub_alice);
+    contact_addkey(&kr, "zoe", "chiffre", KEY_TYPE_CRYPT, &pub_alice);
+    char *ck_ok[]      = { "verifysign", "tmp.txt", "tmp.sig", "zoe/signature" };
+    char *ck_crypt[]   = { "verifysign", "tmp.txt", "tmp.sig", "zoe/chiffre" };
+    char *ck_rien[]    = { "verifysign", "tmp.txt", "tmp.sig", "zoe/rien" };
+    char *ck_inconnu[] = { "verifysign", "tmp.txt", "tmp.sig", "personne/signature" };
+    check("contact/clef : signature valide", cmd_verifysign(&kr, 4, ck_ok) == CMD_OK);
+    check("contact/clef de type crypt refusee", cmd_verifysign(&kr, 4, ck_crypt) == KR_ERR_TYPAGE);
+    check("contact/clef : clef inconnue", cmd_verifysign(&kr, 4, ck_rien) == KR_ERR_NOTFOUND);
+    check("contact/clef : contact inconnu", cmd_verifysign(&kr, 4, ck_inconnu) == KR_ERR_NOTFOUND);
     // --- erreurs ---
     char *type_crypt[] = { "signtext", "tmp.txt", "bob", "autre.sig" };
     char *inconnue[]   = { "verifysign", "tmp.txt", "tmp.sig", "zoe" };
