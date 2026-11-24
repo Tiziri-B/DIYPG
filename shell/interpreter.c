@@ -10,7 +10,7 @@
 #include "cmd_storage.h"
 #include "cmd_contacts.h"
 #include "cmd_certif.h"
-
+#include "cmd_sign.h"
 
 // couleurs (codes ANSI), utilisées seulement dans un vrai terminal
 #define NOM_PROMPT     "diypg"
@@ -92,6 +92,8 @@ static const Commande TABLE[] = {
     { "rmcontact", cmd_rmcontact, "rmcontact <id>",   "supprime un contact"           },
     {"certify" , cmd_certify , "certify <keyid>" , "demande la certification d une cle"},
     {"revoke" , cmd_revoke , "revoke <keyid>" , "revoke une cle certifiee"} ,
+    { "signtext",   cmd_signtext,   "signtext <fichier> <keyid> <fichier_signature>",       "signe un fichier"       },
+    { "verifysign", cmd_verifysign, "verifysign <fichier> <fichier_signature> <keyid>",     "verifie une signature"  },
     { "help",     cmd_help,     "help",      "affiche cette aide"             },
     { NULL,       NULL,         NULL,         NULL                             }
 };

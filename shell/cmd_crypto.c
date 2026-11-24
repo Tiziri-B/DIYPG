@@ -15,7 +15,7 @@ static int usage(const char *texte) {
 }
 
 // message d'erreur lisible pour les codes de retour de la partie RSA
-static const char *texte_rsa(int code) {
+ const char *texte_rsa(int code) {
     switch (code) {
         case RSA_ERR_ARG:     return "argument invalide";
         case RSA_ERR_SMALL_N: return "modulo N trop petit";
