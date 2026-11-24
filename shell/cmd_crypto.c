@@ -46,7 +46,10 @@ int cmd_crypt(KeyRing *kr, int argc, char **argv)
         KeyEntry *e = keyring_find(kr, identifiant);
         if (e != NULL) {
     if (strcmp(e->type, KEY_TYPE_CRYPT) == 0) cle_pub = &e->keys.pubKey;
-    else return KR_ERR_TYPAGE;
+    else {
+            aff_erreur("crypt : la clef '%s' est de type %s (il faut une clef de type crypt)\n", argv[3], e->type);
+            return KR_ERR_TYPAGE;
+        }
 }
     }
     if (cle_pub == NULL) { aff_erreur("crypt : cle de chiffrement introuvable ou type incorrect\n"); return KR_ERR_NOTFOUND; }
