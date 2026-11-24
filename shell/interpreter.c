@@ -9,6 +9,8 @@
 #include "cmd_crypto.h"
 #include "cmd_storage.h"
 #include "cmd_contacts.h"
+#include "cmd_certif.h"
+
 
 // couleurs (codes ANSI), utilisées seulement dans un vrai terminal
 #define NOM_PROMPT     "diypg"
@@ -72,24 +74,26 @@ typedef struct {
 } Commande;
 // table de routage (se termine par une case de NULL)
 static const Commande TABLE[] = {
-    { "newkeys",  cmd_newkeys,  "newkeys <keyid> <crypt|sign>",           "genere une paire de clefs"      },
-    { "listkeys", cmd_listkeys, "listkeys [<keyid>]",                     "liste les clefs (ou une seule)" },
-    { "rmkeys",   cmd_rmkeys,   "rmkeys <keyid>",                         "supprime une clef"              },
-    { "show",     cmd_show,     "show <keyid> [pub] [priv]",              "affiche une clef"               },
-    { "crypt",    cmd_crypt,    "crypt <keyid> <clair> <chiffre>",        "chiffre un fichier"             },
-    { "uncrypt",  cmd_uncrypt,  "uncrypt <keyid> <chiffre> <clair>",      "dechiffre un fichier"           },
-    { "bin-2b64", cmd_bin2b64,  "bin-2b64 <fichier_bin> <fichier_b64>",   "convertit un fichier en base64" },
-    { "b64-2bin", cmd_b642bin,  "b64-2bin <fichier_b64> <fichier_bin>",   "convertit du base64 en fichier" },
-    { "save",     cmd_save,     "save [<fichier>]",                       "sauvegarde l'annuaire"          },
-    { "load",     cmd_load,     "load [<fichier>]",                       "charge une sauvegarde"          },
-    { "savepub",  cmd_savepub,  "savepub <keyid> <fichier>",              "ecrit une clef publique (base64)" },
+    { "newkeys",  cmd_newkeys,  "newkeys <keyid> <crypt|sign>","genere une paire de clefs"      },
+    { "listkeys", cmd_listkeys, "listkeys [<keyid>]","liste les clefs (ou une seule)" },
+    { "rmkeys",   cmd_rmkeys,   "rmkeys <keyid>","supprime une clef"              },
+    { "show",     cmd_show,     "show <keyid> [pub] [priv]", "affiche une clef"               },
+    { "crypt",    cmd_crypt,    "crypt <keyid> <clair> <chiffre>", "chiffre un fichier"             },
+    { "uncrypt",  cmd_uncrypt,  "uncrypt <keyid> <chiffre> <clair>",  "dechiffre un fichier"           },
+    { "bin-2b64", cmd_bin2b64,  "bin-2b64 <fichier_bin> <fichier_b64>",  "convertit un fichier en base64" },
+    { "b64-2bin", cmd_b642bin,  "b64-2bin <fichier_b64> <fichier_bin>", "convertit du base64 en fichier" },
+    { "save",     cmd_save,     "save [<fichier>]", "sauvegarde l'annuaire"          },
+    { "load",     cmd_load,     "load [<fichier>]", "charge une sauvegarde"          },
+    { "savepub",  cmd_savepub,  "savepub <keyid> <fichier>",   "ecrit une clef publique (base64)" },
     { "listcontacts", cmd_listcontacts,"listcontacts [<idcontact ou nom>]", "liste les contacts"           },
-    { "addcontact", cmd_addcontact, "addcontact <id>",                    "ajoute un contact"              },
-    { "modifycontact", cmd_modifycontact, "modifycontact <id>",           "modifie un contact"             },
-    { "addkeys", cmd_addkeys, "addkeys <idcontact ou nom>",                "ajoute une cle publique a un contact" },
-    { "rmcontact", cmd_rmcontact, "rmcontact <id>",                        "supprime un contact"           },
-    { "help",     cmd_help,     "help",                                   "affiche cette aide"             },
-    { NULL,       NULL,         NULL,                                     NULL                             }
+    { "addcontact", cmd_addcontact, "addcontact <id>", "ajoute un contact"              },
+    { "modifycontact", cmd_modifycontact, "modifycontact <id>", "modifie un contact"             },
+    { "addkeys", cmd_addkeys, "addkeys <idcontact ou nom>", "ajoute une cle publique a un contact" },
+    { "rmcontact", cmd_rmcontact, "rmcontact <id>",   "supprime un contact"           },
+    {"certify" , cmd_certify , "certify <keyid>" , "demande la certification d une cle"},
+    {"revoke" , cmd_revoke , "revoke <keyid>" , "revoke une cle certifiee"} ,
+    { "help",     cmd_help,     "help",      "affiche cette aide"             },
+    { NULL,       NULL,         NULL,         NULL                             }
 };
 int cmd_help(KeyRing *kr, int argc, char **argv) {
     (void)kr;       // ces deux arguments ne servent pas ici
