@@ -5,6 +5,22 @@
 #include "b64_file.h"
 #include "cmd_certif.h"
 #include  "cmd_keys.h"
+#include "sign.h"
+#include "cmd_crypto.h"
+
+
+/* recherche une cle de type sign */
+static KeyEntry *trouver_cle_signature(KeyRing *kr, KeyEntry *target) {
+    if (strcmp(target->type, KEY_TYPE_SIGN) == 0) {
+        return target;
+    }
+    for (int i = 0; i < kr->count; i++) {
+        if (strcmp(kr->entries[i].type, KEY_TYPE_SIGN) == 0) {
+            return &kr->entries[i];
+        }
+    }
+    return NULL;
+}
 
 static int envoie_certif_request( KeyRing *kr , const char *key_id , int is_revoke){
     if (!kr || !key_id){ 
@@ -12,10 +28,16 @@ static int envoie_certif_request( KeyRing *kr , const char *key_id , int is_revo
     }
 
     /* 1 rechrche de l id */
-    KeyEntry *entry  =keyring_find(kr , key_id);
-    if (!entry){
-        fprintf (stderr ,"erreur : id '%s' pas trouve.\n", key_id);
+    KeyEntry *entry = keyring_find(kr, key_id);
+    if (!entry) {
+        fprintf(stderr, "erreur : id '%s' pas trouve.\n", key_id);
         return KR_ERR_NOTFOUND;
+    }
+
+    KeyEntry *sign_entry  =trouver_cle_signature(kr , entry);
+    if (!sign_entry){
+        fprintf (stderr ,"erreur :  pas trouve de cle de type sign .\n");
+        return KR_ERR_TYPAGE;
     }
 
     CertifRequests req;
@@ -50,7 +72,21 @@ static int envoie_certif_request( KeyRing *kr , const char *key_id , int is_revo
     req.timestamp = time(NULL);
 
    /* 6 : signature de la reuette */ 
-strncpy(req.signature, "ATTENTE_SIGNATURE", sizeof(req.signature) - 1);
+  char charge[2048];
+  int charge_len = snprintf(charge, sizeof(charge), "%s|%s|%s|%ld",req.code, req.id_mail_emetteur, req.pubkey_b64, (long)req.timestamp);
+  if (charge_len < 0 || (size_t)charge_len >= sizeof(charge)) {
+    fprintf(stderr, "erreur ; requette trop longue.\n");
+    return -1;
+  }
+
+ char *sig_b64 = NULL;
+ if (signer_octets((const uint8_t *)charge, (size_t)charge_len, &sign_entry->keys.privKey, &sig_b64) != 0 || !sig_b64) {
+    fprintf(stderr, "echec de la signature \n");
+    return -1;
+ }
+ strncpy(req.signature, sig_b64, sizeof(req.signature) - 1);
+ free(sig_b64);
+
 
     /* 7 : ajout  */
     FILE *fp = fopen(CERTIF_REQUEST_FILE, "a");
