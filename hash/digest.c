@@ -2,7 +2,8 @@
 #include "digest.h"
 #include "sha256.h"
 #include "rsa_bytes.h"   /* RSA_OK, RSA_ERR_ARG, RSA_ERR_IO */
-
+#include <string.h>
+#include "hash_hexa.h"
 /* Definie dans sha256.c du prof mais absente de sha256.h */
 void sha256_init(SHA256_CTX *ctx);
 
@@ -40,5 +41,20 @@ int digest_fichier(const char *chemin, uint8_t out[DIGEST_SIZE])
     }
     fclose(f);
     sha256_final(&ctx, out);
+    return RSA_OK;
+}
+int digest_texte_hex(const char *texte, char hex[DIGEST_HEX_SIZE])
+{
+    uint8_t empreinte[DIGEST_SIZE];
+    int r;
+
+    if (texte == NULL || hex == NULL)
+        return RSA_ERR_ARG;
+
+    r = digest_octets((const uint8_t *)texte, strlen(texte), empreinte);
+    if (r != RSA_OK)
+        return r;
+    if (bytes_to_hexa(empreinte, DIGEST_SIZE, hex, DIGEST_HEX_SIZE) != 0)
+        return RSA_ERR_ARG;
     return RSA_OK;
 }
