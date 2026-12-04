@@ -15,6 +15,10 @@ int pick_miner(const RegistreCompte *reg, char miner_id[BC_MAX_ID_LONG]);
    0 si OK, -1 si erreur. */
 int mine_nonce(Block *b, uint32_t difficulte);
 
-/* mine_block(...) sera ajoutee quand on aura la transaction de recompense */
-
+/* Termine un bloc prepare par block_from_queue :
+   - ajoute la transaction de recompense 
+   - calcule la racine de Merkle de toutes les transactions
+   - cherche le nonce (preuve de travail)
+   0 si OK, -1 si erreur (bloc deja plein par expl) */
+int mine_block(Block *b, const char *miner_id, uint32_t difficulte);
 #endif
