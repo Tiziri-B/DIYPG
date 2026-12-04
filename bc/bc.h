@@ -59,7 +59,7 @@ typedef struct {
 /*2.3 : FIFO des transactions en attente de minage */
 typedef struct TrNode{
     Transaction tr;
-    struct TransactNode *next;
+    struct TrNode *next;
 }TrNode;
 
 typedef struct {
