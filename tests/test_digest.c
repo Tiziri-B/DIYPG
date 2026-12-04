@@ -43,6 +43,14 @@ int main(void)
 
     check("fichier inexistant -> RSA_ERR_IO", digest_fichier("nexiste_pas.txt", h2) == RSA_ERR_IO);
     check("pointeur NULL -> RSA_ERR_ARG", digest_octets(NULL, 3, h1) == RSA_ERR_ARG);
+        char hex[DIGEST_HEX_SIZE];
+    check("digest_texte_hex(abc)", digest_texte_hex("abc", hex) == RSA_OK
+          && strcmp(hex, "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad") == 0);
+    check("digest_texte_hex(vide)", digest_texte_hex("", hex) == RSA_OK
+          && strcmp(hex, "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855") == 0);
+    check("digest_texte_hex(A) commence par 559aead0", digest_texte_hex("A", hex) == RSA_OK
+          && strncmp(hex, "559aead0", 8) == 0);
+    check("digest_texte_hex : pointeur NULL", digest_texte_hex(NULL, hex) == RSA_ERR_ARG);
 
     printf("%d OK, %d KO\n", nb_ok, nb_ko);
     return nb_ko != 0;

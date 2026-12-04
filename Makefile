@@ -1,7 +1,8 @@
 CC     = gcc
-CFLAGS = -Wall -Wextra -g -Ifournis -Icommon -Irsa -Icodec -Ishell -Ihash -Ihash/Sha256
+
 LDLIBS = -lm -lgmp
-LIB_SRC  = $(wildcard common/*.c rsa/*.c codec/*.c shell/*.c hash/*.c hash/Sha256/*.c)
+CFLAGS = -Wall -Wextra -g -Ifournis -Icommon -Irsa -Icodec -Ishell -Ihash -Ihash/Sha256 -Ibc
+LIB_SRC  = $(wildcard common/*.c rsa/*.c codec/*.c shell/*.c hash/*.c hash/Sha256/*.c) $(filter-out bc/bc_main.c,$(wildcard bc/*.c))
 LIB_OBJ  = $(patsubst %.c,build/%.o,$(LIB_SRC))
 TEST_SRC = $(wildcard tests/test*.c)
 TEST_BIN = $(patsubst tests/%.c,build/%,$(TEST_SRC))

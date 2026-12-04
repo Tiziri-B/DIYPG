@@ -96,7 +96,8 @@ typedef struct{
 
 /*2.6 : structure d un bc */
 typedef struct {
-    Block blocks[BC_MAX_BLOC];
+    Block *blocs;    
+    //Block blocks[BC_MAX_BLOC];
     size_t lenght;
     uint32_t difficulte;
 }Blockchain;
