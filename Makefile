@@ -7,7 +7,7 @@ LIB_OBJ  = $(patsubst %.c,build/%.o,$(LIB_SRC))
 TEST_SRC = $(wildcard tests/test*.c)
 TEST_BIN = $(patsubst tests/%.c,build/%,$(TEST_SRC))
 
-all: $(TEST_BIN) diypg
+all: $(TEST_BIN) diypg bc_main
 
 build/%.o: %.c
 	@mkdir -p $(dir $@)
@@ -20,6 +20,9 @@ $(TEST_BIN): build/%: tests/%.c $(LIB_OBJ)
 diypg: src/main.c $(LIB_OBJ)
 	$(CC) $(CFLAGS) src/main.c $(LIB_OBJ) -o diypg $(LDLIBS)
 
+bc_main: bc/bc_main.c $(LIB_OBJ)
+	$(CC) $(CFLAGS) bc/bc_main.c $(LIB_OBJ) -o bc_main $(LDLIBS)
+	
 
 run: diypg
 	./diypg

@@ -30,7 +30,7 @@ int main(void){
     rsaKey_t pub, priv;
     memset(&pub, 0, sizeof(pub));
     memset(&priv, 0, sizeof(priv));
-    check("generateKeys retourne 0", generateKeys(&pub, &priv) == 0);
+    check("generateKeysBlock retourne 0", generateKeysBlock(&pub, &priv) == 0);
     
     /* 3 : signature*/
     check("tr_signature retourne 0 " , tr_signature(&tr , &priv) == 0 );
