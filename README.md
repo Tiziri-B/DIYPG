@@ -38,28 +38,26 @@ Projet de  la L3 Informatique (groupe 15) : Mini  GPG en  Langage C -- en utilis
     make test  && make clean  #compile et execute l esemble des tests unitaires et d'integration    
    
 
-Pour ne lancer qu'un test :
+* **Interpréteur de commandes ** :
+ 
+  make run
+  
+* **Registre Blockchain (Phase 5)** :
 
-    make build/test_transaction
-    ./build/test_transaction
-
-Pour lancer l interpreteur de commande :
-
-   make run 
-
-Pour lancer le main de la blockchain:
   make bc_main && ./bc_main
+  
 
-Scénario de test pour essayer :
-make run 
-newkeys alice_crypt crypt
-newkeys alice_sign sign
-certify alice_crypt
-certify alice_sign
-revoke alice_crypt
-quit #pour sortir 
+### Scénario de test pour essayer :
+   ```text
+   newkeys alice_crypt crypt
+   newkeys alice_sign sign
+   certify alice_crypt
+   certify alice_sign
+   revoke alice_crypt
+   quit
+   ```
 
-puis  : pour la blockchain:
+###puis  : pour la blockchain:
 
 Option 2 : charger certif_requests.txt (appuyer sur Entrée)
 
