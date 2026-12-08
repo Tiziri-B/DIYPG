@@ -56,3 +56,6 @@ dkms.conf
 build/
 *.o
 *.out
+
+diypg
+bc_main
